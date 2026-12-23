@@ -1,18 +1,19 @@
-import 'package:flutter_portfolio_app/core/design/scroll_fx.dart';
-import 'package:flutter_portfolio_app/features/landing/widgets/constellation_3d.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_portfolio_app/core/design/scroll_fx.dart';
+import 'package:flutter_portfolio_app/features/landing/widgets/particle_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('Explode3D', () {
+  group('ScrollReveal', () {
     testWidgets('renders its child without a ScrollStage ancestor', (
       tester,
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(body: Explode3D(child: Text('card'))),
+          home: Scaffold(body: ScrollReveal(child: Text('card'))),
         ),
       );
+      await tester.pump();
       expect(find.text('card'), findsOneWidget);
     });
 
@@ -29,7 +30,7 @@ void main() {
                 controller: controller,
                 children: const [
                   SizedBox(height: 100),
-                  Explode3D(index: 1, child: Text('card')),
+                  ScrollReveal(index: 1, child: Text('card')),
                   SizedBox(height: 2000),
                 ],
               ),
@@ -37,7 +38,7 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('card'), findsOneWidget);
     });
 
@@ -46,10 +47,11 @@ void main() {
         const MediaQuery(
           data: MediaQueryData(disableAnimations: true),
           child: MaterialApp(
-            home: Scaffold(body: Explode3D(child: Text('card'))),
+            home: Scaffold(body: ScrollReveal(child: Text('card'))),
           ),
         ),
       );
+      await tester.pump();
       expect(find.text('card'), findsOneWidget);
     });
   });
@@ -63,30 +65,69 @@ void main() {
     });
   });
 
-  group('Constellation3D', () {
+  group('CountUp', () {
+    testWidgets('settles on its final value', (tester) async {
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: MaterialApp(
+            home: Scaffold(
+              body: CountUp(value: 42, style: TextStyle(fontSize: 20)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('42'), findsOneWidget);
+    });
+  });
+
+  group('Marquee', () {
+    testWidgets('mounts its children', (tester) async {
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                height: 60,
+                child: Marquee(children: [Text('one'), Text('two')]),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('one'), findsWidgets);
+    });
+  });
+
+  group('ParticleField', () {
     testWidgets('mounts and disposes without error', (tester) async {
       final controller = ScrollController();
+      final pointer = ValueNotifier<Offset?>(const Offset(0.5, 0.5));
       addTearDown(controller.dispose);
+      addTearDown(pointer.dispose);
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: ScrollStage(
               controller: controller,
-              child: const SizedBox(
+              child: SizedBox(
                 width: 800,
                 height: 600,
-                child: Constellation3D(),
+                child: ParticleField(pointer: pointer),
               ),
             ),
           ),
         ),
       );
-      // The idle spin repeats forever, so advance a couple of frames rather
+      // The field animates continuously, so advance a couple of frames rather
       // than settling.
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 16));
-      expect(find.byType(Constellation3D), findsOneWidget);
+      expect(find.byType(ParticleField), findsOneWidget);
     });
   });
 }

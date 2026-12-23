@@ -167,7 +167,11 @@ class _TimelineItem extends StatelessWidget {
                 Text(role.title, style: AppText.h3),
                 const SizedBox(height: 2),
                 Text(
-                  '${role.company} · ${role.period}',
+                  [
+                    role.company,
+                    if (role.location.isNotEmpty) role.location,
+                    role.period,
+                  ].join(' · '),
                   style: AppText.bodySm.copyWith(
                     color: AppColors.textTertiary,
                     fontSize: 12.5,
@@ -175,6 +179,16 @@ class _TimelineItem extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(role.description, style: AppText.bodySm),
+                if (role.stack.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm + 2),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final tech in role.stack) AppChip(label: tech),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -189,32 +203,77 @@ class Role {
   final String period;
   final String title;
   final String company;
+  final String location;
   final String description;
+  final List<String> stack;
 
   const Role({
     required this.period,
     required this.title,
     required this.company,
     required this.description,
+    this.location = '',
+    this.stack = const [],
   });
 }
 
-/// PLACEHOLDER — replace with real roles.
+/// Real employment history. The single source of truth for both the OS "CV" app
+/// and the landing-page experience timeline.
 const List<Role> kExperience = [
   Role(
-    period: '2024 — Present',
-    title: 'Senior Flutter Developer',
-    company: 'Placeholder',
+    period: 'Sept 2024 — Present',
+    title: 'Senior Backend & Mobile Engineer',
+    company: 'Addition+',
+    location: 'Minneapolis / Remote',
     description:
-        'Placeholder entry. Replace kExperience in experience_app.dart with '
-        'real roles, dates and outcomes.',
+        'Built a secure tax-services module with AI-assisted assessments and '
+        'strict data-privacy compliance, and the domain-driven TypeScript REST '
+        'API behind it (PostgreSQL, Redis/BullMQ job queues). Shipped a '
+        'real-time logistics platform — customer, driver and supplier apps with '
+        'live location tracking, chat and e-commerce — plus the company site on '
+        'Astro and a Telegram mini-app.',
+    stack: [
+      'TypeScript',
+      'DDD',
+      'PostgreSQL',
+      'Redis',
+      'Flutter',
+      'Socket.io',
+      'Astro',
+      'Docker',
+    ],
   ),
   Role(
-    period: '2022 — 2024',
-    title: 'Mobile App Developer',
-    company: 'Placeholder',
+    period: 'Oct 2022 — Jun 2024',
+    title: 'Full-Stack Developer',
+    company: 'Milto Technologies',
+    location: 'Addis Ababa',
     description:
-        'Placeholder entry. Replace kExperience in experience_app.dart with '
-        'real roles, dates and outcomes.',
+        'Engineered a fault-tolerant EUEE exam-prep app (Laravel + Flutter) '
+        'serving thousands of concurrent students, and a custom asset-valuation '
+        'desktop app automating financial reporting for the Ethiopian Roads '
+        'Authority. Also delivered an RFID business-card platform, an '
+        'e-commerce backend and app, and an open-source Google Maps scraper.',
+    stack: [
+      'Laravel',
+      'PHP',
+      'MySQL',
+      'Flutter',
+      'React',
+      'Express',
+      'Firebase',
+    ],
+  ),
+  Role(
+    period: 'Dec 2021 — Mar 2023',
+    title: 'Academic & Research Assistant',
+    company: 'Adama Science & Technology University',
+    location: 'Adama',
+    description:
+        'Built a clinic management system in Laravel to streamline patient '
+        'records, an on-device OCR document scanner with Flutter and Firebase '
+        'ML Kit, and the website + CMS for the ASTU STEM Center '
+        '(Express, React, MySQL).',
+    stack: ['Laravel', 'Flutter', 'Firebase ML Kit', 'React', 'MySQL'],
   ),
 ];

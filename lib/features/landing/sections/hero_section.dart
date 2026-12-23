@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/design/scroll_fx.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/ui.dart';
 import '../../../core/profile.dart';
@@ -162,6 +163,11 @@ class _GithubStatsBar extends StatelessWidget {
           (value: '2', label: 'Published packages'),
         ];
 
+        final numberStyle = AppText.h1.copyWith(
+          fontSize: 30,
+          color: AppColors.textPrimary,
+        );
+
         return Wrap(
           spacing: AppSpacing.xxl,
           runSpacing: AppSpacing.lg,
@@ -171,13 +177,10 @@ class _GithubStatsBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    stat.value,
-                    style: AppText.h1.copyWith(
-                      fontSize: 30,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
+                  if (int.tryParse(stat.value) != null)
+                    CountUp(value: int.parse(stat.value), style: numberStyle)
+                  else
+                    Text(stat.value, style: numberStyle),
                   const SizedBox(height: 2),
                   Text(stat.label, style: AppText.eyebrow),
                 ],

@@ -37,9 +37,9 @@ class SkillsSection extends StatelessWidget {
                   for (final (index, group) in kSkills.entries.indexed)
                     SizedBox(
                       width: columnWidth,
-                      child: Explode3D(
+                      child: ScrollReveal(
                         index: index,
-                        distance: 90,
+                        offset: 36,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
