@@ -21,16 +21,16 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description"
-    content="Abdisa Tsegaye - full-stack developer in Addis Ababa. Flutter apps, TypeScript and Dart backends, and published developer tooling on npm and pub.dev.">
+    content="Abdisa Tsegaye - senior mobile and backend engineer in Addis Ababa. Flutter apps, TypeScript and Dart backends, and published developer tooling on npm and pub.dev.">
   <meta name="author" content="Abdisa Tsegaye">
   <meta name="keywords" content="Abdisa Tsegaye, full-stack developer, Flutter, Dart, TypeScript, Serverpod, Addis Ababa, hire">
-  <meta name="theme-color" content="#0F0F0F">
+  <meta name="theme-color" content="#DDE1E1">
   <link rel="canonical" href="https://abdisaongithub.github.io/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Abdisa Portfolio OS">
-  <meta property="og:title" content="Abdisa Tsegaye - Full-stack Developer">
+  <meta property="og:title" content="Abdisa Tsegaye - Senior Mobile &amp; Backend Engineer">
   <meta property="og:description"
     content="Flutter apps, TypeScript and Dart backends, published packages on npm and pub.dev. Plus a browser-based OS you can actually use.">
   <meta property="og:url" content="https://abdisaongithub.github.io/">
@@ -38,7 +38,7 @@
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Abdisa Tsegaye - Full-stack Developer">
+  <meta name="twitter:title" content="Abdisa Tsegaye - Senior Mobile &amp; Backend Engineer">
   <meta name="twitter:description"
     content="Flutter apps, TypeScript and Dart backends, published packages on npm and pub.dev. Plus a browser-based OS you can actually use.">
   <meta name="twitter:image" content="https://abdisaongithub.github.io/icons/Icon-512.png">
@@ -52,111 +52,107 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png" />
 
-  <title>Abdisa Tsegaye - Full-stack Developer</title>
+  <title>Abdisa Tsegaye - Senior Mobile &amp; Backend Engineer</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="assets/assets/fonts/RobotoCondensed-bold.ttf" as="font" type="font/ttf" crossorigin>
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: light; }
+
+    @font-face {
+      font-family: "Sheet";
+      src: url("assets/assets/fonts/RobotoCondensed-bold.ttf") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
 
     html, body {
-      background-color: #08080B;
+      background-color: #DDE1E1;
       margin: 0;
       height: 100%;
       width: 100%;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        Helvetica, Arial, sans-serif;
+      font-family: "Sheet", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+      font-weight: 700;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Painted by the browser immediately, long before Flutter is ready, so
-       the first seconds show the name rather than a blank screen. */
+    /* Painted by the browser immediately, long before Flutter is ready. The
+       headline sits where Flutter's will (see opening_section.dart), so the
+       hand-over reads as the machine arriving, not as a page swap. */
     #boot {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 0 8vw;
-      background:
-        radial-gradient(60rem 40rem at 80% -10%, rgba(110, 86, 207, .20), transparent 60%),
-        radial-gradient(50rem 34rem at -10% 20%, rgba(46, 125, 209, .16), transparent 60%),
-        #08080B;
-      transition: opacity .45s ease-out;
-    }
-
-    #boot .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: .5rem;
-      align-self: flex-start;
-      padding: .4rem .75rem;
-      border-radius: 999px;
-      border: 1px solid rgba(61, 214, 140, .35);
-      background: rgba(61, 214, 140, .10);
-      color: #3DD68C;
-      font-size: .72rem;
-      font-weight: 600;
-      letter-spacing: .02em;
-    }
-
-    #boot .dot {
-      width: .4rem;
-      height: .4rem;
-      border-radius: 50%;
-      background: #3DD68C;
+      box-sizing: border-box;
+      padding: 104px 64px 32px;
+      background: #DDE1E1;
+      color: #14171A;
+      transition: opacity .3s ease-out;
     }
 
     #boot h1 {
-      margin: 1.5rem 0 0;
-      font-size: clamp(2.2rem, 6.2vw, 4.4rem);
-      line-height: 1.04;
-      letter-spacing: -.035em;
-      font-weight: 700;
-      color: #F4F4F6;
+      margin: 0;
+      font-size: min(13.5vw, 22.5vh, calc((100vh - 280px) / 2.7));
+      line-height: .9;
+      letter-spacing: -.03em;
     }
 
     #boot p {
-      margin: 1rem 0 0;
-      max-width: 34rem;
-      font-size: clamp(.95rem, 1.6vw, 1.05rem);
-      line-height: 1.6;
-      color: #A1A1AE;
+      position: absolute;
+      left: 64px;
+      bottom: 32px;
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.45;
     }
 
-    #boot .bar {
-      margin-top: 2.5rem;
-      width: min(18rem, 60vw);
-      height: 3px;
-      border-radius: 2px;
-      background: #1C1C26;
-      overflow: hidden;
+    /* The five layers of the machine, stacking up while it loads. */
+    #boot .layers {
+      position: absolute;
+      right: 12vw;
+      top: 50%;
+      width: 24vw;
     }
 
-    #boot .bar i {
+    #boot .layers i {
       display: block;
-      height: 100%;
-      width: 40%;
-      border-radius: 2px;
-      background: linear-gradient(90deg, #6E56CF, #9E8CFC);
-      animation: slide 1.15s cubic-bezier(.4, 0, .2, 1) infinite;
+      height: 14px;
+      margin-top: 6px;
+      transform-origin: left;
+      animation: stack 1.8s cubic-bezier(.2, .8, .2, 1) infinite;
     }
 
-    @keyframes slide {
-      0%   { transform: translateX(-100%); }
-      100% { transform: translateX(350%); }
+    #boot .layers i:nth-child(1) { background: #F3F3EC; animation-delay: .4s; }
+    #boot .layers i:nth-child(2) { background: #2B4BF2; animation-delay: .3s; }
+    #boot .layers i:nth-child(3) { background: #0E8F68; animation-delay: .2s; }
+    #boot .layers i:nth-child(4) { background: #FFC31F; animation-delay: .1s; }
+    #boot .layers i:nth-child(5) { background: #14171A; }
+
+    @keyframes stack {
+      0%        { transform: scaleX(0); }
+      45%, 75%  { transform: scaleX(1); }
+      100%      { transform: scaleX(0); transform-origin: right; }
     }
 
-    #boot .hint {
-      margin-top: .9rem;
-      font-size: .74rem;
-      letter-spacing: .09em;
-      text-transform: uppercase;
-      color: #6B6B78;
+    @media (max-width: 1099px) {
+      #boot { padding-left: 40px; padding-right: 40px; }
+      #boot p { left: 40px; }
+    }
+
+    @media (max-width: 859px) {
+      #boot { padding-top: 88px; }
+      #boot h1 { font-size: min(23.5vw, 12.5vh); }
+      #boot p { font-size: 18px; right: 40px; }
+      #boot .layers { right: 25vw; width: 50vw; top: 54%; }
+    }
+
+    @media (max-width: 599px) {
+      #boot { padding-left: 20px; padding-right: 20px; }
+      #boot p { left: 20px; right: 20px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #boot .bar i { animation: none; width: 100%; }
+      #boot .layers i { animation: none; }
     }
   </style>
   <script type="application/ld+json">
@@ -164,7 +160,7 @@
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Abdisa Tsegaye",
-    "jobTitle": "Full-stack Developer",
+    "jobTitle": "Senior Mobile & Backend Engineer",
     "url": "https://abdisaongithub.github.io/",
     "email": "mailto:abdtsegaye@gmail.com",
     "address": { "@type": "PostalAddress", "addressLocality": "Addis Ababa", "addressCountry": "ET" },
@@ -180,14 +176,9 @@
 
 <body>
   <div id="boot">
-    <span class="pill"><span class="dot"></span>Available for new roles</span>
-    <h1>Abdisa Tsegaye</h1>
-    <p>
-      Full-stack developer in Addis Ababa. Flutter apps, TypeScript and Dart
-      backends, and packages published on npm and pub.dev.
-    </p>
-    <div class="bar"><i></i></div>
-    <div class="hint">Loading portfolio</div>
+    <h1>I build<br>the whole<br>machine.</h1>
+    <div class="layers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p>Abdisa Tsegaye, senior mobile and backend engineer in Addis Ababa.</p>
   </div>
   <script src="flutter_bootstrap.js" async></script>
   <script>

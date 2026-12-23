@@ -16,11 +16,14 @@ Flutter web ships its own renderer, so there is a hard floor of roughly
 
 | Path | First paint (gzip) |
 |------|--------------------|
-| dart2js + CanvasKit | 2.83 MB |
-| dart2wasm + skwasm (`--wasm`) | **2.43 MB** |
+| dart2js + CanvasKit | **2.83 MB** (what we ship) |
+| dart2wasm + skwasm (`--wasm`) | 2.43 MB |
 
-CI builds with `--wasm`; browsers without WasmGC fall back to the JS path
-automatically. Rules that keep this from regressing:
+**Do not turn `--wasm` back on without soaking it.** On Flutter 3.41 skwasm
+runs on a 64 KB stack with no overflow check. The landing page overflows it:
+soak runs crashed inside `malloc` and Skia's locks and froze the tab, usually
+around the detonation. The same code on CanvasKit was clean. Rules that keep
+the payload from regressing:
 
 1. **The OS surface is deferred.** `lib/features/os/os_surface.dart` is
    imported `deferred as` from `main_orchestrator.dart`, and pulls the five
@@ -34,6 +37,28 @@ automatically. Rules that keep this from regressing:
 3. **`web/index.html` paints the hero in plain HTML/CSS** before Flutter loads,
    so the first seconds show the name and role rather than a blank screen. If
    you change the hero copy, change it in both places.
+
+### Landing page
+
+One machine, five layers. `OpeningSection` pins it and scrolling takes it
+apart, detonates it, and hands over to the work; `BootSection` rebuilds it as
+the way into the OS.
+
+- `landing/solid/solid.dart` is the whole 3D renderer: flat-shaded prisms
+  drawn as triangles, labels from a texture atlas. No 3D package. Paint order is explicit (`Placed.order`),
+  then by depth, so give stacked parts an order.
+- Widget tests cannot see renderer crashes or frame rate. After touching the
+  renderer, scroll a release build in a real browser for a minute.
+- `landing/solid/machine.dart` is the model. Its parts are labelled with real
+  tools; keep them in step with `kExperience` and `kSkills`.
+- `OpeningTimeline` holds the choreography, in viewport heights of scroll.
+- `Pinned` holds a child still; `SolidView` animates only while on screen and
+  goes static under reduced motion.
+- A featured project needs an object in `solid/project_models.dart` (a test
+  checks). The page's palette and type are `SheetColors` / `SheetText`.
+- The landing uses a subset font. A character outside Latin, dashes, curly
+  quotes or the ellipsis needs re-subsetting with Flutter's `font-subset`.
+- Never list a project whose repo is private: visitors get a 404.
 
 ### Guide
 
@@ -90,12 +115,12 @@ copy-pasted into every interactive surface.
 | What | Where |
 |------|-------|
 | Projects | `lib/features/projects/project.dart` → `kProjects` |
-| Skills | same file → `kSkills` |
-| Experience | `lib/features/apps/widgets/experience_app.dart` → `kExperience` (placeholder) |
+| Skills | same file → `kSkills` (OS), `solid/machine.dart` (landing) |
+| Experience | `lib/features/apps/widgets/experience_app.dart` → `kExperience` |
 | Contact | `lib/core/profile.dart` |
 | Demo video | set `videoId` on a `Project` |
 
-`kProjects` feeds the landing grid, the Projects app **and** the command
+`kProjects` feeds the landing panels, the Projects app **and** the command
 palette. Add once, appears everywhere.
 
 ### Media Embeds
@@ -113,8 +138,8 @@ web file directly**, or the dependent widget becomes untestable.
 | Feature | Description |
 |---------|-------------|
 | `os/` | `OSSurface` — the deferred entry point for everything OS-only |
-| `landing/` | Entry surface: nav, hero, projects, skills, OS teaser, contact |
-| `landing/sections/` | Portfolio sections. **Must size from `LayoutBuilder`, not `MediaQuery`** — they render inside an OS window, not full-page |
+| `landing/` | Entry surface — see *Landing page* above |
+| `landing/sections/` | Landing sections, plus `hero`, `projects`, `skills` and `contact`, which only the OS "Portfolio" window renders. **Those four must size from `LayoutBuilder`, not `MediaQuery`** |
 | `guide/` | Spotlight guide: `GuideAnchor`, `GuideOverlay`, per-shell steps |
 | `command/` | Ctrl/Cmd-K command palette |
 | `projects/` | Curated project data |
@@ -229,7 +254,7 @@ Keep this list tight — a batch of unused packages (`get_it`, `go_router`, `goo
 - `analysis_options.yaml` — `package:flutter_lints/flutter.yaml`
 - `flutter analyze` must report **no issues** (CI uses `--fatal-infos`)
 - `dart format lib test` before committing, or CI fails
-- `flutter test` — 107 tests: filesystem, window manager, OS routing, now-playing sizing, project-data integrity (every link must be absolute https), terminal `exit`, asset bundling, and per-shell layout at three viewport widths
+- `flutter test` — filesystem, window manager, OS routing, now-playing sizing, project-data integrity (every link must be absolute https), terminal `exit`, asset bundling, and per-shell layout at three viewport widths
 
 ### Build & Run
 - `flutter run -d chrome` — web dev

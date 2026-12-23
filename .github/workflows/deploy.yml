@@ -81,11 +81,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: dart run tool/fetch_github_snapshot.dart
 
-      # --wasm serves dart2wasm + skwasm to browsers that support WasmGC and
-      # falls back to dart2js + CanvasKit elsewhere. The wasm path is ~0.4 MB
-      # smaller gzipped, and CanvasKit is the bulk of the payload.
+      # Not --wasm: its skwasm renderer runs on a 64 KB stack that this page
+      # overflows, which freezes the tab. See "Payload budget" in AGENTS.md.
       - name: Build Web
-        run: flutter build web --wasm --release --base-href /
+        run: flutter build web --release --base-href /
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

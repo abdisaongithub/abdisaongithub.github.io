@@ -201,3 +201,59 @@ class AppDecoration {
     border: Border.all(color: AppColors.border),
   );
 }
+
+/// The landing page's own palette: a parts sheet printed on light stock, with
+/// flat industrial colours. The OS shells keep [AppColors].
+class SheetColors {
+  const SheetColors._();
+
+  static const Color paper = Color(0xFFDDE1E1);
+  static const Color ink = Color(0xFF14171A);
+  static const Color inkSoft = Color(0xFF474E54);
+  static const Color rule = Color(0xFFB4BBBC);
+  static const Color bone = Color(0xFFF3F3EC);
+  static const Color boneSoft = Color(0xFFAEB4B6);
+
+  static const Color signal = Color(0xFFFF4F1F);
+  static const Color cobalt = Color(0xFF2B4BF2);
+  static const Color yellow = Color(0xFFFFC31F);
+  static const Color green = Color(0xFF0E8F68);
+}
+
+/// Type for the landing page. One condensed face, from huge to small.
+class SheetText {
+  const SheetText._();
+
+  static const String family = 'RobotoCondensed';
+
+  static TextStyle poster(double size, {Color color = SheetColors.ink}) =>
+      TextStyle(
+        fontFamily: family,
+        fontSize: size,
+        height: 0.9,
+        letterSpacing: -size * 0.03,
+        fontWeight: FontWeight.w700,
+        color: color,
+      );
+
+  static TextStyle title(double size, {Color color = SheetColors.ink}) =>
+      TextStyle(
+        fontFamily: family,
+        fontSize: size,
+        height: 1.05,
+        letterSpacing: -size * 0.012,
+        fontWeight: FontWeight.w700,
+        color: color,
+      );
+
+  static TextStyle body({
+    double size = 19,
+    Color color = SheetColors.inkSoft,
+  }) =>
+      TextStyle(
+        fontFamily: family,
+        fontSize: size,
+        height: 1.45,
+        color: color,
+      );
+}

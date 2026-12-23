@@ -112,11 +112,11 @@ const List<Project> kProjects = [
     summary:
         'Monitoring and incident-management platform for distributed systems.',
     description:
-        'Real-time observability with root-cause analysis and autonomous '
-        'remediation, built for high-scale backend environments. Serverpod '
-        'powers the backend and a Flutter client drives the dashboards, so the '
-        'whole stack is Dart end to end.',
-    tech: ['Dart', 'Serverpod', 'Flutter', 'PostgreSQL'],
+        'Watches distributed systems, flags anomalies, asks an LLM for the root '
+        'cause and can run a remediation playbook on its own. Role-based '
+        'access, encryption at rest and two-level caching. Serverpod backend, '
+        'Flutter dashboards, Dart end to end.',
+    tech: ['Dart', 'Serverpod', 'Flutter', 'Redis'],
     links: [
       ProjectLink(
         ProjectLinkKind.repo,
@@ -125,26 +125,6 @@ const List<Project> kProjects = [
     ],
     accent: Color(0xFF6E56CF),
     icon: Icons.monitor_heart_outlined,
-    featured: true,
-  ),
-  Project(
-    id: 'school-saas',
-    title: 'School SaaS',
-    summary:
-        'Multi-tenant school management platform — academics, admin, finance.',
-    description:
-        'A multi-tenant system covering administrative, academic and financial '
-        'operations for schools. Tenant isolation, role-based access and '
-        'reporting across a TypeScript stack.',
-    tech: ['TypeScript', 'Node.js', 'Multi-tenancy', 'PostgreSQL'],
-    links: [
-      ProjectLink(
-        ProjectLinkKind.repo,
-        'https://github.com/abdisaongithub/school_saas',
-      ),
-    ],
-    accent: Color(0xFF2E7DD1),
-    icon: Icons.school_outlined,
     featured: true,
   ),
   Project(
@@ -240,7 +220,7 @@ const List<Project> kProjects = [
     summary:
         'This site — a browser-based OS with a real window manager and shell.',
     description:
-        'Six operating-system shells in one Flutter web app, sharing a window '
+        'Five operating-system shells in one Flutter web app, sharing a window '
         'manager with drag, resize, maximize and z-ordering, a virtual '
         'filesystem, and a working terminal. Platform detection routes each '
         'visitor to the shell that matches their own machine.',
