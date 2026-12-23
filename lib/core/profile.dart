@@ -6,7 +6,7 @@ class Profile {
   const Profile._();
 
   static const String name = 'Abdisa Tsegaye';
-  static const String tagline = 'Full-stack developer';
+  static const String tagline = 'Senior mobile & backend engineer';
   static const String location = 'Addis Ababa, Ethiopia';
   static const String username = 'abdisaongithub';
 

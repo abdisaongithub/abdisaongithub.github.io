@@ -44,7 +44,7 @@ class ProjectsSection extends StatelessWidget {
                   for (final (index, project) in kProjects.indexed)
                     SizedBox(
                       width: cardWidth,
-                      child: Explode3D(
+                      child: ScrollReveal(
                         index: index,
                         child: Tilt3D(child: ProjectCard(project: project)),
                       ),
