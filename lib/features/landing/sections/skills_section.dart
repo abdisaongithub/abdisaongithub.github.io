@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/design/scroll_fx.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/ui.dart';
 import '../../projects/project.dart';
@@ -33,24 +34,31 @@ class SkillsSection extends StatelessWidget {
                 spacing: gap,
                 runSpacing: AppSpacing.xl,
                 children: [
-                  for (final group in kSkills.entries)
+                  for (final (index, group) in kSkills.entries.indexed)
                     SizedBox(
                       width: columnWidth,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(group.key.toUpperCase(), style: AppText.eyebrow),
-                          const SizedBox(height: AppSpacing.md),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final skill in group.value)
-                                AppChip(label: skill),
-                            ],
-                          ),
-                        ],
+                      child: Explode3D(
+                        index: index,
+                        distance: 90,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              group.key.toUpperCase(),
+                              style: AppText.eyebrow,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final skill in group.value)
+                                  AppChip(label: skill),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                 ],

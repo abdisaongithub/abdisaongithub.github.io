@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/design/scroll_fx.dart';
 import '../../core/design/tokens.dart';
 import '../../core/design/ui.dart';
 import '../../core/profile.dart';
@@ -8,6 +9,7 @@ import 'sections/hero_section.dart';
 import 'sections/os_teaser_section.dart';
 import 'sections/projects_section.dart';
 import 'sections/skills_section.dart';
+import 'widgets/constellation_3d.dart';
 import 'widgets/landing_nav.dart';
 
 /// The default surface. A recruiter reaches real content immediately instead
@@ -56,20 +58,32 @@ class _LandingPageState extends State<LandingPage> {
               child: MeshBackdrop(),
             ),
           ),
+          // Hand-projected 3D wireframe that spins idly and bursts apart as the
+          // visitor scrolls. Fixed behind the content, above the mesh wash.
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 760,
+            child: Constellation3D(),
+          ),
           Positioned.fill(
-            child: SelectionArea(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                child: Column(
-                  children: [
-                    const SizedBox(height: 76),
-                    const HeroSection(),
-                    ProjectsSection(key: _workKey),
-                    SkillsSection(key: _skillsKey),
-                    const OsTeaserSection(),
-                    ContactSection(key: _contactKey),
-                    const _Footer(),
-                  ],
+            child: ScrollStage(
+              controller: _scrollController,
+              child: SelectionArea(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 76),
+                      const HeroSection(),
+                      ProjectsSection(key: _workKey),
+                      SkillsSection(key: _skillsKey),
+                      const OsTeaserSection(),
+                      ContactSection(key: _contactKey),
+                      const _Footer(),
+                    ],
+                  ),
                 ),
               ),
             ),

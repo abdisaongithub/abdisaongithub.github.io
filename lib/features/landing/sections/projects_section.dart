@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/design/scroll_fx.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/ui.dart';
 import '../../projects/project.dart';
@@ -40,10 +41,13 @@ class ProjectsSection extends StatelessWidget {
                 spacing: gap,
                 runSpacing: gap,
                 children: [
-                  for (final project in kProjects)
+                  for (final (index, project) in kProjects.indexed)
                     SizedBox(
                       width: cardWidth,
-                      child: ProjectCard(project: project),
+                      child: Explode3D(
+                        index: index,
+                        child: Tilt3D(child: ProjectCard(project: project)),
+                      ),
                     ),
                 ],
               );
