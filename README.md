@@ -20,8 +20,8 @@ is the point.
 Flutter web ships its own rendering engine, so there is a floor of about
 **2.4 MB gzipped** on first paint. Three things keep it near that floor:
 
-- CI builds with `--wasm` (dart2wasm + skwasm, ~0.4 MB smaller gzipped than
-  dart2js + CanvasKit; browsers without WasmGC fall back automatically).
+- Fonts are subset and assets are compressed; there is no 3D package. (`--wasm`
+  would save ~0.4 MB but its renderer crashes on this page: see AGENTS.md.)
 - The OS surface is a **deferred** library, so a visitor who never opens it
   never downloads it.
 - `web/index.html` paints the hero in plain HTML/CSS before Flutter starts, so
@@ -40,7 +40,7 @@ it back.
 
 | What | Where |
 |------|-------|
-| **Projects** | `lib/features/projects/project.dart` — `kProjects`. Single source for the landing grid, the Projects app and the command palette. |
+| **Projects** | `lib/features/projects/project.dart` — `kProjects`. Single source for the landing panels, the Projects app and the command palette. |
 | **Skills** | Same file — `kSkills`. |
 | **Experience** | `lib/features/apps/widgets/experience_app.dart` — `kExperience`. Currently placeholder. |
 | **Contact details** | `lib/core/profile.dart`. |

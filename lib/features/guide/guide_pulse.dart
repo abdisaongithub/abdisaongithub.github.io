@@ -8,8 +8,18 @@ import '../../core/design/tokens.dart';
 class GuidePulse extends StatefulWidget {
   final bool active;
   final Widget child;
+  final Color color;
 
-  const GuidePulse({super.key, required this.active, required this.child});
+  /// Corner radius of the wrapped control; null for a pill.
+  final double? radius;
+
+  const GuidePulse({
+    super.key,
+    required this.active,
+    required this.child,
+    this.color = AppColors.accentBright,
+    this.radius,
+  });
 
   @override
   State<GuidePulse> createState() => _GuidePulseState();
@@ -56,7 +66,8 @@ class _GuidePulseState extends State<GuidePulse>
     if (!widget.active) return widget.child;
 
     return CustomPaint(
-      foregroundPainter: _RipplePainter(_controller),
+      foregroundPainter:
+          _RipplePainter(_controller, widget.color, widget.radius),
       child: widget.child,
     );
   }
@@ -64,8 +75,11 @@ class _GuidePulseState extends State<GuidePulse>
 
 class _RipplePainter extends CustomPainter {
   final Animation<double> progress;
+  final Color color;
+  final double? radius;
 
-  _RipplePainter(this.progress) : super(repaint: progress);
+  _RipplePainter(this.progress, this.color, this.radius)
+      : super(repaint: progress);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -75,15 +89,15 @@ class _RipplePainter extends CustomPainter {
     final spread = 8 * t;
     final rect = (Offset.zero & size).inflate(spread);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2)),
+      RRect.fromRectAndRadius(rect, Radius.circular(radius ?? rect.height / 2)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = AppColors.accentBright.withValues(alpha: 0.8 * (1 - t)),
+        ..color = color.withValues(alpha: 0.8 * (1 - t)),
     );
   }
 
   @override
   bool shouldRepaint(_RipplePainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }

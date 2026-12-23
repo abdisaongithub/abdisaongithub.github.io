@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
 
-import '../../core/design/scroll_fx.dart';
 import '../../core/design/tokens.dart';
-import '../../core/design/ui.dart';
-import '../../core/profile.dart';
-import 'sections/contact_section.dart';
+import '../projects/project.dart';
+import 'sections/boot_section.dart';
 import 'sections/experience_section.dart';
-import 'sections/hero_section.dart';
-import 'sections/os_teaser_section.dart';
-import 'sections/projects_section.dart';
-import 'sections/skills_section.dart';
+import 'sections/opening_section.dart';
+import 'sections/sign_off_section.dart';
+import 'sections/work_section.dart';
+import 'solid/solid_view.dart';
 import 'widgets/landing_nav.dart';
-import 'widgets/particle_field.dart';
 
-/// The default surface. A recruiter reaches real content immediately instead
-/// of sitting through a BIOS animation and a login screen first.
+const Tone _paper = (sheet: SheetColors.paper, ink: SheetColors.ink);
+const Tone _night = (sheet: SheetColors.ink, ink: SheetColors.bone);
+const Tone _signal = (sheet: SheetColors.signal, ink: SheetColors.ink);
+
+/// Sheets the featured projects are printed on, in turn.
+const List<Tone> _panels = [
+  (sheet: SheetColors.cobalt, ink: SheetColors.bone),
+  _signal,
+  (sheet: SheetColors.yellow, ink: SheetColors.ink),
+];
+
+/// The default surface: one machine, taken apart by scrolling, followed by
+/// the work it stands for, then rebuilt as the way into the OS.
 class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
 
@@ -23,32 +31,70 @@ class LandingPage extends StatefulWidget {
 }
 
 class _LandingPageState extends State<LandingPage> {
-  final _scrollController = ScrollController();
+  final _scroll = ScrollController();
+  final _pointer = ValueNotifier<Offset>(Offset.zero);
+  final _tone = ValueNotifier<Tone>(_paper);
 
-  /// Cursor position normalised to the viewport, fed to the particle field.
-  final _pointer = ValueNotifier<Offset?>(null);
-
-  final _workKey = GlobalKey();
-  final _skillsKey = GlobalKey();
+  final _projects = kFeaturedProjects;
+  late final _projectKeys = [for (final _ in _projects) GlobalKey()];
+  final _moreKey = GlobalKey();
+  final _experienceKey = GlobalKey();
+  final _bootKey = GlobalKey();
   final _contactKey = GlobalKey();
+
+  /// Every section after the opening, top to bottom, with its colours.
+  late final List<(GlobalKey, Tone)> _tones = [
+    for (final (i, key) in _projectKeys.indexed)
+      (key, _panels[i % _panels.length]),
+    (_moreKey, _paper),
+    (_experienceKey, _paper),
+    (_bootKey, _night),
+    (_contactKey, _signal),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_updateTone);
+  }
 
   @override
   void dispose() {
-    _scrollController.dispose();
+    _scroll.dispose();
     _pointer.dispose();
+    _tone.dispose();
     super.dispose();
   }
 
-  void _scrollTo(GlobalKey key) {
-    final context = key.currentContext;
-    if (context == null) return;
+  void _updateTone() {
+    var tone = _paper;
+    for (final (key, candidate) in _tones) {
+      final box = key.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) continue;
+      if (box.localToGlobal(Offset.zero).dy > LandingNav.height / 2) break;
+      tone = candidate;
+    }
+    _tone.value = tone;
+  }
 
-    Scrollable.ensureVisible(
-      context,
-      duration: AppMotion.slow,
-      curve: AppMotion.emphasized,
-      alignment: 0.05,
+  void _goTo(double offset) {
+    if (!_scroll.hasClients) return;
+    final target = offset.clamp(0.0, _scroll.position.maxScrollExtent);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(target);
+      return;
+    }
+    _scroll.animateTo(
+      target,
+      duration: const Duration(milliseconds: 1100),
+      curve: Curves.easeInOutCubic,
     );
+  }
+
+  void _goToKey(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    _goTo(_scroll.offset + box.localToGlobal(Offset.zero).dy);
   }
 
   @override
@@ -56,141 +102,60 @@ class _LandingPageState extends State<LandingPage> {
     final size = MediaQuery.sizeOf(context);
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: SheetColors.paper,
       body: MouseRegion(
         opaque: false,
-        onHover: (event) {
-          if (size.isEmpty) return;
-          _pointer.value = Offset(
-            event.position.dx / size.width,
-            event.position.dy / size.height,
-          );
-        },
-        onExit: (_) => _pointer.value = null,
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: MeshBackdrop(),
-              ),
-            ),
-            // Interactive particle network, fixed behind the content. Reacts to
-            // the cursor and detonates outward as the visitor scrolls.
-            Positioned.fill(child: ParticleField(pointer: _pointer)),
-            Positioned.fill(
-              child: ScrollStage(
-                controller: _scrollController,
+        onHover: (event) => _pointer.value = Offset(
+          event.position.dx / size.width * 2 - 1,
+          event.position.dy / size.height * 2 - 1,
+        ),
+        onExit: (_) => _pointer.value = Offset.zero,
+        child: LandingScope(
+          scroll: _scroll,
+          pointer: _pointer,
+          child: Stack(
+            children: [
+              Positioned.fill(
                 child: SelectionArea(
                   child: SingleChildScrollView(
-                    controller: _scrollController,
+                    controller: _scroll,
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SizedBox(height: 76),
-                        const HeroSection(),
-                        const _TechStrip(),
-                        const ExperienceSection(),
-                        ProjectsSection(key: _workKey),
-                        SkillsSection(key: _skillsKey),
-                        const OsTeaserSection(),
-                        ContactSection(key: _contactKey),
-                        const _Footer(),
+                        OpeningSection(
+                          onJump: (screens) => _goTo(screens * size.height),
+                        ),
+                        for (final (i, project) in _projects.indexed)
+                          ProjectPanel(
+                            key: _projectKeys[i],
+                            project: project,
+                            color: _panels[i % _panels.length].sheet,
+                            ink: _panels[i % _panels.length].ink,
+                            flipped: i.isOdd,
+                          ),
+                        MoreWorkSection(key: _moreKey),
+                        ExperienceSection(key: _experienceKey),
+                        BootSection(key: _bootKey),
+                        SignOffSection(key: _contactKey),
                       ],
                     ),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: LandingNav(
-                onWork: () => _scrollTo(_workKey),
-                onSkills: () => _scrollTo(_skillsKey),
-                onContact: () => _scrollTo(_contactKey),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A slow marquee of the core stack, directly under the hero.
-class _TechStrip extends StatelessWidget {
-  const _TechStrip();
-
-  static const _tech = [
-    'Flutter',
-    'Dart',
-    'TypeScript',
-    'Node.js',
-    'PostgreSQL',
-    'Redis',
-    'Serverpod',
-    'Laravel',
-    'React',
-    'Astro',
-    'Docker',
-    'LangChain',
-    'RAG / Agents',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: AppColors.border),
-          bottom: BorderSide(color: AppColors.border),
-        ),
-      ),
-      child: SizedBox(
-        height: 64,
-        child: Marquee(
-          children: [
-            for (final tech in _tech)
-              Text(
-                tech,
-                style: AppText.h3.copyWith(
-                  color: AppColors.textTertiary,
-                  fontWeight: FontWeight.w600,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: LandingNav(
+                  tone: _tone,
+                  onHome: () => _goTo(0),
+                  onWork: () => _goToKey(_projectKeys.first),
+                  onExperience: () => _goToKey(_experienceKey),
+                  onContact: () => _goToKey(_contactKey),
                 ),
               ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Footer extends StatelessWidget {
-  const _Footer();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: ContentShell(
-        verticalPadding: AppSpacing.xl,
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          runSpacing: AppSpacing.md,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              '© ${DateTime.now().year} ${Profile.name}',
-              style: AppText.bodySm.copyWith(color: AppColors.textTertiary),
-            ),
-            Text(
-              'Built with Flutter — source on GitHub',
-              style: AppText.bodySm.copyWith(color: AppColors.textTertiary),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

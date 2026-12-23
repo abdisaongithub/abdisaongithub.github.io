@@ -8,9 +8,6 @@ import '../../projects/project.dart';
 import 'copy_email_row.dart';
 
 /// The CV app.
-///
-/// The employment history below is still placeholder — swap `kExperience` for
-/// real roles when you have them.
 class ExperienceApp extends StatelessWidget {
   const ExperienceApp({super.key});
 

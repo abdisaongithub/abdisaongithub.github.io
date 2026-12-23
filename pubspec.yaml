@@ -49,3 +49,12 @@ flutter:
     - assets/projects/portfolio/
     - assets/projects/ecommerce-app/
     - assets/projects/task-manager/
+
+  # Latin subset of Roboto Condensed (Apache 2.0), ~20 KB a weight. The landing
+  # page is set in it; everything else keeps the default face.
+  fonts:
+    - family: RobotoCondensed
+      fonts:
+        - asset: assets/fonts/RobotoCondensed-regular.ttf
+        - asset: assets/fonts/RobotoCondensed-bold.ttf
+          weight: 700
