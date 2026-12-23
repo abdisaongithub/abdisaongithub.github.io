@@ -34,7 +34,11 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          # Pin the SDK: floating 'stable' silently drifted to a version whose
+          # resolver rejects our freezed/bloc_test constraints and broke the
+          # deploy. This version resolves cleanly and is what we test against.
+          flutter-version: 3.41.0
+          channel: stable
           cache: true
 
       - name: Install dependencies
@@ -61,7 +65,8 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          flutter-version: 3.41.0
+          channel: stable
           cache: true
 
       - name: Install dependencies
